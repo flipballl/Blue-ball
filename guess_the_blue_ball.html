@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Guess the Blue Ball Game</title>
+  <style>
+    body {
+      background-color: #121212;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+    .container {
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-weight: bold;
+    }
+    #balance, #attempts {
+      font-weight: bold;
+    }
+    input[type="number"] {
+      margin: 15px 0;
+      padding: 10px;
+      width: 200px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: none;
+      outline: none;
+    }
+    .ball-container {
+      display: flex;
+      justify-content: space-around;
+      margin: 20px 0;
+    }
+    .ball {
+      width: 80px;
+      height: 80px;
+      background-color: gray;
+      border-radius: 10px;
+      font-size: 40px;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.3s;
+    }
+    .ball.blue {
+      background-color: blue;
+    }
+    .message {
+      font-size: 18px;
+      margin: 10px 0;
+      height: 24px;
+    }
+    footer {
+      margin-top: 40px;
+      font-size: 14px;
+      color: #777;
+    }
+    footer a {
+      color: #2196f3;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎮 Guess the Blue Ball Game</h1>
+    <p>Balance: <span id="balance">100</span></p>
+    <p>Attempts Left: <span id="attempts">42</span></p>
+    <input type="number" id="betAmount" placeholder="Enter bet amount" min="1" />
+    <div class="ball-container">
+      <div class="ball" data-index="0">?</div>
+      <div class="ball" data-index="1">?</div>
+      <div class="ball" data-index="2">?</div>
+    </div>
+    <div class="message" id="message"></div>
+    <footer>
+      <p>📞 Contact us: <a href="tel:+919202480039">+91 9202480039</a></p>
+      <p>&copy; 2025 <strong>Flipball</strong>. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script>
+    let balance = 100;
+    let attempts = 42;
+    let blueBallIndex = Math.floor(Math.random() * 3);
+    const balanceDisplay = document.getElementById('balance');
+    const attemptsDisplay = document.getElementById('attempts');
+    const balls = document.querySelectorAll('.ball');
+    const message = document.getElementById('message');
+    const betInput = document.getElementById('betAmount');
+
+    function resetBalls() {
+      balls.forEach(ball => {
+        ball.textContent = '?';
+        ball.classList.remove('blue');
+        ball.style.pointerEvents = 'auto';
+      });
+    }
+
+    function revealBalls(selectedIndex) {
+      balls.forEach((ball, index) => {
+        if(index === blueBallIndex) {
+          ball.classList.add('blue');
+          ball.textContent = '⚽';
+        } else {
+          ball.textContent = '❌';
+        }
+        ball.style.pointerEvents = 'none';
+      });
+
+      if(selectedIndex === blueBallIndex) {
+        message.textContent = "You guessed it right! You won!";
+      } else {
+        message.textContent = "Wrong guess! Try again.";
+      }
+    }
+
+    balls.forEach(ball => {
+      ball.addEventListener('click', () => {
+        if(attempts <= 0) {
+          message.textContent = "No attempts left!";
+          return;
+        }
+        const bet = Number(betInput.value);
+        if (isNaN(bet) || bet <= 0) {
+          message.textContent = "Please enter a valid bet amount.";
+          return;
+        }
+        if(bet > balance) {
+          message.textContent = "Insufficient balance for the bet.";
+          return;
+        }
+
+        attempts--;
+        attemptsDisplay.textContent = attempts;
+        const selectedIndex = Number(ball.getAttribute('data-index'));
+        revealBalls(selectedIndex);
+
+        if(selectedIndex === blueBallIndex) {
+          balance += bet;
+        } else {
+          balance -= bet;
+        }
+        balanceDisplay.textContent = balance;
+
+        if(attempts > 0 && balance > 0) {
+          setTimeout(() => {
+            message.textContent = '';
+            resetBalls();
+            blueBallIndex = Math.floor(Math.random() * 3);
+            betInput.value = '';
+          }, 2000);
+        } else {
+          message.textContent += " Game over!";
+          balls.forEach(ball => ball.style.pointerEvents = 'none');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
